@@ -1,0 +1,47 @@
+# hooks.yaml — openclaw hooks 配置
+#
+# 三道安全防线之一（另外两道：SOUL.md 文字声明 + AGENTS.md 工具白名单）
+# 任何一道单独失败都拦不住，三道叠加才稳。
+#
+# ⚠ 执行阶段任务：openclaw hook 把上下文传给脚本的具体方式
+#    （环境变量名 / stdin JSON 格式）需对照
+#    https://docs.openclaw.ai/cli/hooks.md
+#    https://docs.openclaw.ai/tools/exec-approvals.md
+#    实测确认。本文件中的环境变量名（OPENCLAW_FEISHU_SENDER_ID 等）是占位，
+#    以 openclaw 实际为准。
+
+hooks:
+  # ─── 防线 1：拒绝非 partner 用户的消息 ───
+  pre_message:
+    - command: "${WORKSPACE}/../scripts/check-sender.sh"
+      description: "校验消息发送者 open_id == PARTNER_FEISHU_OPEN_ID"
+      block_on_failure: true
+      timeout: 2s
+
+  # ─── 防线 2：im_send_message 工具调用前白名单校验 ───
+  pre_tool_use:
+    - matcher: "mcp__lark__im_send_message"
+      command: "${WORKSPACE}/../scripts/verify-im-target.sh"
+      description: "拦截发给非 partner 自己的飞书消息"
+      block_on_failure: true
+      timeout: 2s
+
+    # 也可以加：禁止 contact 探查类工具
+    - matcher: "mcp__lark__contact_*"
+      command: "exit 1"
+      description: "禁用 contact 类 MCP 工具（防止 agent 探活客户列表）"
+      block_on_failure: true
+
+  # ─── 防线 3：会话开始时健康检查 ───
+  session_start:
+    - command: "openclaw doctor --silent"
+      description: "确认 gateway / Lark MCP / Bitable token 都可用"
+      block_on_failure: false   # 不阻塞，但记录到日志
+      timeout: 5s
+
+  # ─── 入 memory 前过滤敏感信息 ───
+  pre_memory_write:
+    - command: "${WORKSPACE}/../scripts/scrub-pii.sh"
+      description: "正则过滤手机号 / 身份证号 / 银行卡号"
+      block_on_failure: false   # 不拦写入，但替换敏感片段
+      timeout: 1s

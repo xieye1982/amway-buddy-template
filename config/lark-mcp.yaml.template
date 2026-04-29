@@ -1,0 +1,37 @@
+# lark-mcp.yaml.template
+#
+# Lark MCP server 接入配置。init.sh 会复制为 lark-mcp.yaml 并填入实际值。
+#
+# ⚠ 执行阶段任务：确认要用哪个 Lark MCP server。当前候选：
+#   1. @larksuite/lark-mcp（如官方推出，优先选）
+#   2. lark-mcp-cn / @chatmcp/server-lark（社区版）
+#   3. 自己写一个最小 MCP（用 lark-cli 包装，约 200 行）
+#
+# 选定后用：
+#   openclaw mcp add lark --command "<上面三选一>"
+
+mcp_servers:
+  lark:
+    command: "npx"
+    args:
+      - "-y"
+      - "@larksuite/lark-mcp"   # ← 占位，部署前确认包名
+    env:
+      LARK_APP_ID: ${FEISHU_APP_ID}
+      LARK_APP_SECRET: ${FEISHU_APP_SECRET}
+      LARK_DOMAIN: "https://open.feishu.cn"   # 国内域名；海外用 https://open.larksuite.com
+
+    # 工具白名单（与 AGENTS.md 一致，hooks.yaml 也会校验）
+    allowed_tools:
+      - bitable_search
+      - bitable_get_record
+      - bitable_create_record
+      - bitable_update_record
+      - calendar_event_list
+      - calendar_event_get
+      - im_send_message    # 仅由 hooks 校验 receive_id
+
+    # 速率限制保护
+    rate_limit:
+      requests_per_second: 5
+      burst: 10

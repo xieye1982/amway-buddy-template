@@ -1,0 +1,33 @@
+# -- openclaw runtime / 部署后产物 --
+# 伙伴部署时由 init.sh 填好的实际机密文件
+config/feishu.yaml
+config/lark-mcp.yaml
+.openclaw-secrets
+*.local
+
+# memory 是每个伙伴的私人客户画像，不能进 git
+workspace/memory/*
+!workspace/memory/.gitkeep
+
+# 部署后写入的 IDENTITY 实例（模板存留 IDENTITY.template.md 即可）
+# 但模板本体 IDENTITY.md 要保留 — 仅在伙伴本地修改后忽略变更
+# 这条 gitignore 只在伙伴 fork 后开启，模板仓库本身不忽略
+
+# -- 操作系统 / 编辑器 --
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# -- 临时文件 --
+*.log
+*.tmp
+.cache/
+node_modules/
+
+# -- 备份产物 --
+backups/
+*.tar.gz
+*.bak

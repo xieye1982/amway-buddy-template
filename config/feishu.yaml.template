@@ -1,0 +1,21 @@
+# feishu.yaml.template
+#
+# init.sh 会把本文件复制为 feishu.yaml 并填入实际值。
+# feishu.yaml 已在 .gitignore 中，不会进版本库。
+
+channel: feishu
+mode: websocket    # 默认 WebSocket，无需公网 callback。如要切换 webhook 模式见 openclaw 文档。
+
+# 凭据从 openclaw secrets 读取（init.sh 注入）
+app_id: ${FEISHU_APP_ID}
+app_secret: ${FEISHU_APP_SECRET}
+verification_token: ${FEISHU_VERIFICATION_TOKEN}    # webhook 模式才需要
+encrypt_key: ${FEISHU_ENCRYPT_KEY}                  # webhook 模式才需要
+
+# 谁可以与本 agent 对话
+policy:
+  dm_policy: whitelist
+  dm_whitelist:
+    - ${PARTNER_FEISHU_OPEN_ID}
+  group_policy: deny     # 群里被 @ 时只回固定句，不进入对话
+  group_reply_when_mentioned: "这里我先不参与，回头单聊。"

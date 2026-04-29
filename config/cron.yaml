@@ -1,0 +1,41 @@
+# cron.yaml — openclaw 内建 cron 配置
+#
+# 部署后由 init.sh 注入到 ~/.openclaw/workspace/cron.yaml（或 openclaw 期望的位置）
+# 时区固定 Asia/Shanghai
+#
+# 三个定时任务严格对应 SOUL.md 「主动 vs 沉默」段：
+#   8:30  — 早间推送
+#   19:00 — 当日收工提醒
+#   21:00 (周日) — 周复盘
+#
+# 如要调整频次或时间，先改 SOUL.md「主动 vs 沉默」段，再改这里，保持一致。
+
+jobs:
+  - name: daily_coach_pulse
+    schedule: "0 30 8 * * *"
+    timezone: Asia/Shanghai
+    description: "每日 8:30 推送今日值得做的三件事"
+    skill: daily_coach_pulse
+
+  - name: end_of_day_check
+    schedule: "0 0 19 * * *"
+    timezone: Asia/Shanghai
+    description: "19:00 检查早上推送的三件事完成度，未完成的温和提醒一次"
+    prompt: |
+      读 memory daily_pulse/today/items 拿到今天早上推送的三件事。
+      检查每件的 done 标记。
+
+      若全部已标记 done：发一句 "今天稳。"
+      若有未标记 done：
+        - 检查 memory eod_check/last_sent_date
+        - 若已等于 today，**不发**（去重，第二天不再追）
+        - 否则发一次温和提醒：
+          "今天还有 X 件没打钩：1. xxx 2. xxx
+          没赶上也没事，明天接着来。"
+        - 写 memory eod_check/last_sent_date = today
+
+  - name: weekly_review
+    schedule: "0 0 21 * * 0"
+    timezone: Asia/Shanghai
+    description: "周日 21:00 推送本周复盘"
+    skill: weekly_review
